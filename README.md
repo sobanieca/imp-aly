@@ -84,3 +84,7 @@ build and check the page of the console. The server is Rust. The console is an i
 | `cargo site`          | builds the website into `site/dist/` and serves it with [rfm](https://adam.sobaniec.com/remote-file-manager/)                                 |
 
 The decisions behind the design are in [`adr/`](adr/).
+
+## License
+
+MIT. See [`LICENSE`](LICENSE).
