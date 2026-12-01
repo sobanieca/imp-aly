@@ -116,7 +116,14 @@ a zone or an outcome that is not in the file. The server must be able to read th
 URL.
 
 The app accepts records only from the browser pages of its origins. By default, the origin is the
-origin of the URL. See [Apps](apps.md) for the origins, the segments and the other app commands.
+origin of the URL. When people can also open the app on the `www.` host (or without it), give both
+origins:
+
+```sh
+imp-aly app add myapp https://myapp.example/ --origins https://myapp.example,https://www.myapp.example
+```
+
+See [Apps](apps.md) for the origins, the segments and the other app commands.
 
 ## Send records from your app
 

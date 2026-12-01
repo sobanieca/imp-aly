@@ -212,7 +212,10 @@ Apps:
   An app accepts records only from the browser pages of its origins. The
   default is the origin of the URL. Give others with --origins, like
   --origins https://myapp.example,https://www.myapp.example.
-  The server answers 403 to a page of another origin.
+  The list replaces the default, so put the origin of the URL in it too.
+  The server answers 403 to a page of another origin, and does not count
+  it in the rejections. A site on both myapp.example and www.myapp.example
+  needs both origins.
 
 Saved servers (on your machine):
 

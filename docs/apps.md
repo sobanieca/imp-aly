@@ -55,7 +55,12 @@ imp-aly app add myapp https://myapp.example/ --segments plan,role
   [Collecting records](collect.md#cors-and-allowed-origins).
   - With no `--origins`, the origin is the origin of the URL.
   - `--origins` takes a list with commas, such as
-    `--origins https://myapp.example,http://localhost:5173`. An app has at most 32 origins.
+    `--origins https://myapp.example,http://localhost:5173`. An app has at most 32 origins. The
+    list replaces the origin of the URL, so put that origin in the list too.
+  - `https://myapp.example` and `https://www.myapp.example` are two different origins. When people
+    can open the app on both, give both. A page on the `www.` origin that is not in the list loses
+    all its records: `app show` does not count them as rejected records. See
+    [The `www.` origin](collect.md#the-www-origin).
 - **The segments** are the extra fields that your sink adds to each record, such as `plan`. See
   [Segments](#segments).
 

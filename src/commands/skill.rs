@@ -36,8 +36,8 @@ the user for a new agent key.
    add up the answers of several servers.
 3. Run `imp-aly app ls` to see the registered apps. Run
    `imp-aly app show <name>` to see the pages, the zones, the outcome names,
-   the segments and the rejection counts of one app. Use these values in
-   `where`.
+   the segments, the origins and the rejection counts of one app. Use these
+   values in `where`.
 4. Query with a JSON object:
    `imp-aly query '{"app": "myapp", "from": "2026-09-01", "to": "2026-09-30", "groupBy": ["page"], "measures": ["records", "visits"]}'`.
    Add `--json` to get the answer as JSON.
@@ -60,6 +60,19 @@ the user for a new agent key.
   record and is slow.
 - Before you report numbers, check `skippedDays` and `failedServers` in the
   `--json` answer.
+
+## Origins
+
+- An app accepts records only from the browser pages of its origins.
+  `https://myapp.example` and `https://www.myapp.example` are two origins.
+  The server answers 403 to the other origins and does not count these
+  records in the rejections. So the records are lost without a sign.
+- When you register an app, ask the user if people can open it on the
+  `www.` host too (or without it). Then give both:
+  `--origins https://myapp.example,https://www.myapp.example`. The list
+  replaces the default, so it must have the origin of the URL.
+- When a visit is missing and `app show` has no rejections that explain it,
+  compare the host that the user opened with the origins in `app show`.
 
 ## Rules
 

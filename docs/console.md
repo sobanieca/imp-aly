@@ -343,7 +343,8 @@ records only from the pages of the origin of this URL.
 
 Fill "Other origins" only when the app has other URLs, such as `https://www.myapp.example` or
 `http://localhost:5173`. Type an origin and press Enter. The console adds the origin of the URL of
-the app to the list. See [Apps](apps.md#register-an-app).
+the app to the list. When people can open the app with and without `www.`, add the other form
+here, or the server refuses the records of its pages. See [Apps](apps.md#register-an-app).
 
 "Read the files again" and "Remove" go only to the servers of the row.
 

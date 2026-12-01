@@ -289,7 +289,30 @@ The check stops a script on another site from sending records to your server fro
 its visitors. Many browsers can come from many addresses, so the rate limit alone cannot stop them.
 
 **A page on a new origin loses its records until you add the origin.** This includes a dev server
-on `localhost` and a second domain of the app. Run `app add` again with the full list of origins.
+on `localhost`, the `www.` form of the domain and a second domain of the app. Run `app add` again
+with the full list of origins. The server does not count a refused request in the rejected records
+of the app, so `app show` does not show the loss.
+
+### The `www.` origin
+
+`https://myapp.example` and `https://www.myapp.example` are two different origins. Many hosts serve
+the same site on both. When you give only the URL of the app, the server takes one of them, and the
+records of the pages on the other are lost.
+
+Do one of these:
+
+- Give both origins when you register the app:
+
+  ```sh
+  imp-aly app add myapp https://myapp.example/ --origins https://myapp.example,https://www.myapp.example
+  ```
+
+- Or redirect the `www.` host to the other host, so that no page opens on it. Give both origins
+  until the redirect works.
+
+To find the problem, open a page of the app on the `www.` host and look at the network panel of the
+browser. A request to `/collect/<app>` that gets `403` comes from an origin that is not in the list.
+`imp-aly app show <app>` shows the origins of the app.
 
 **A client outside a browser can send any `Origin` header.** The check does not stop such a client.
 The build file, the record checks and the rate limit protect the endpoint from it.

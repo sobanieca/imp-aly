@@ -37,5 +37,9 @@ with an `Origin` header that is not in the list of that app. There is no "every 
 - A new site of an app needs `app add` with the new list. The server does not restart.
 - A page that runs on another origin than its build URL, such as a dev server on `localhost`, needs
   an explicit list.
+- `https://myapp.example` and `https://www.myapp.example` are two origins. A site that serves both
+  needs both in the list. The server does not count a refused request in the rejections of the app,
+  so a missing `www.` origin shows only as missing records. The docs, `imp-aly help` and the skill
+  tell the user to give both.
 - A client outside a browser can send any `Origin` header. The build file, the record checks and the
   rate limit still protect the endpoint from it.
