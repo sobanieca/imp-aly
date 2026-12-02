@@ -103,7 +103,9 @@ An agent key is a temporary key for an AI agent that uses the imp-aly CLI. Add i
   these actions.
 - **The server shows the key once.** Copy the command for the agent at once.
 - **The server keeps the agent keys in `agent-keys.json` in the data folder**, with access for the
-  owner only. A restart keeps them. A backup does not hold them.
+  owner only. A restart keeps them. A backup does not hold them. The server removes an expired key
+  from the file at the next list of the agent keys (in the console or with `imp-aly key ls`), the
+  next add or remove, and the next start.
 - An agent key signs one-time tokens like the key of the server. It never goes over the network.
 
 ## Use HTTPS

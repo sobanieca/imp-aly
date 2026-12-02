@@ -831,7 +831,10 @@ impl State {
             if body_hash != EMPTY_BODY_HASH {
                 return Err(body_mismatch());
             }
-            return Ok(json_response(200, agent_keys.list(now_ms())));
+            let listed = tokio::task::spawn_blocking(move || agent_keys.list(now_ms()))
+                .await
+                .map_err(|_| Error::new("the agent keys failed"))??;
+            return Ok(json_response(200, listed));
         }
         if path == "/keys" && method == "POST" {
             let body = self.read_admin_body(request, body_hash).await?;

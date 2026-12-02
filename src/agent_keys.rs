@@ -94,6 +94,7 @@ impl AgentKeys {
         let path = join(&[data_dir, AGENT_KEYS_FILE]);
         let stored = read_json(&path)?;
         let mut keys: Vec<AgentKey> = Vec::new();
+        let mut dropped = false;
         if let Some(entries) = stored
             .as_ref()
             .and_then(|value| value.get("keys"))
@@ -102,16 +103,27 @@ impl AgentKeys {
             for entry in entries.iter().filter_map(read_entry) {
                 if entry.expires_at > now && !keys.iter().any(|key| key.name == entry.name) {
                     keys.push(entry);
+                } else {
+                    dropped = true;
                 }
             }
         }
-        keys.truncate(MAX_AGENT_KEYS);
+        if keys.len() > MAX_AGENT_KEYS {
+            keys.truncate(MAX_AGENT_KEYS);
+            dropped = true;
+        }
         let registry = AgentKeys {
             path,
             keys: Mutex::new(keys),
             verifier,
         };
-        registry.apply(&registry.lock());
+        {
+            let keys = registry.lock();
+            if dropped {
+                registry.save(&keys)?;
+            }
+            registry.apply(&keys);
+        }
         Ok(registry)
     }
 
@@ -153,14 +165,15 @@ impl AgentKeys {
         Ok(())
     }
 
-    pub fn list(&self, now: i64) -> Value {
+    /// Lists the keys that work, and removes the expired keys from the file and the verifier.
+    pub fn list(&self, now: i64) -> Result<Value> {
+        self.change(now, |_| Ok(()))?;
         let keys: Vec<Value> = self
             .lock()
             .iter()
-            .filter(|entry| entry.expires_at > now)
             .map(|entry| entry.described().into())
             .collect();
-        Object::new().with("keys", keys).into()
+        Ok(Object::new().with("keys", keys).into())
     }
 
     pub fn add(&self, body: &Value, now: i64) -> Result<Value> {
@@ -291,7 +304,7 @@ mod tests {
                 .unwrap_err()
                 .contains("expired")
         );
-        let listed = keys.list(NOW);
+        let listed = keys.list(NOW).unwrap();
         let entries = listed.get("keys").and_then(Value::as_array).unwrap();
         assert_eq!(entries.len(), 1);
         assert!(entries[0].get("key").is_none());
@@ -321,7 +334,7 @@ mod tests {
         let verifier = Arc::new(Mutex::new(TokenVerifier::new("main-key-0123456789")));
         let later = NOW + 2 * HOUR_MS;
         let again = AgentKeys::open(&dir.path, verifier.clone(), later).unwrap();
-        let listed = again.list(later);
+        let listed = again.list(later).unwrap();
         let entries = listed.get("keys").and_then(Value::as_array).unwrap();
         assert_eq!(entries.len(), 1);
         assert_eq!(entries[0].get_str("name"), Some("agent-1"));
@@ -329,6 +342,54 @@ mod tests {
         assert_eq!(passes(&verifier, key, later).unwrap(), "agent-1");
         again.clear().unwrap();
         assert!(passes(&verifier, key, later).is_err());
+    }
+
+    fn stored_names(dir: &TempDir) -> Vec<String> {
+        let text = std::fs::read_to_string(dir.join(AGENT_KEYS_FILE)).unwrap();
+        let stored = json::parse(&text).unwrap();
+        stored
+            .get("keys")
+            .and_then(Value::as_array)
+            .unwrap()
+            .iter()
+            .map(|entry| entry.get_str("name").unwrap().to_string())
+            .collect()
+    }
+
+    #[test]
+    fn a_list_removes_the_expired_keys_from_the_file() {
+        let dir = TempDir::new();
+        let (keys, verifier) = open(&dir);
+        let short = keys
+            .add(&body(r#"{"name":"short","hours":1}"#), NOW)
+            .unwrap();
+        keys.add(&body(r#"{"name":"long","hours":4}"#), NOW)
+            .unwrap();
+        let later = NOW + HOUR_MS;
+        assert!(
+            passes(&verifier, short.get_str("key").unwrap(), later)
+                .unwrap_err()
+                .contains("the agent key \"short\" expired")
+        );
+        assert_eq!(stored_names(&dir), ["short", "long"]);
+        let listed = keys.list(later).unwrap();
+        let entries = listed.get("keys").and_then(Value::as_array).unwrap();
+        assert_eq!(entries.len(), 1);
+        assert_eq!(stored_names(&dir), ["long"]);
+        assert!(passes(&verifier, short.get_str("key").unwrap(), later).is_err());
+    }
+
+    #[test]
+    fn a_start_removes_the_expired_keys_from_the_file() {
+        let dir = TempDir::new();
+        let (keys, _) = open(&dir);
+        keys.add(&body(r#"{"name":"short","hours":1}"#), NOW)
+            .unwrap();
+        keys.add(&body(r#"{"name":"long","hours":4}"#), NOW)
+            .unwrap();
+        let verifier = Arc::new(Mutex::new(TokenVerifier::new("main-key-0123456789")));
+        AgentKeys::open(&dir.path, verifier, NOW + HOUR_MS).unwrap();
+        assert_eq!(stored_names(&dir), ["long"]);
     }
 
     #[test]

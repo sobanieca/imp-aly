@@ -25,8 +25,9 @@ signs tokens like the key of the server, but it cannot manage agent keys.**
   ordinary key, and an agent saves it with `imp-aly add <name> <url> -a <agent key>`.
 - An agent key that signs a request to `/keys` gets `403`. So an agent cannot make a key that works
   longer than its own key, and cannot remove the keys of other agents.
-- A token of an agent key that expired gets `401` with the name of the key. The server drops expired
-  keys at the next change, the next list and the next start.
+- A token of an agent key that expired gets `401` with the name of the key. The server removes the
+  expired keys from `agent-keys.json` and from memory at the next change, the next list and the next
+  start. After that, a token of the key gets the `401` of an unknown key.
 - The server keeps the agent keys in `agent-keys.json` in the data folder, with mode `600`. A
   restart, such as an automatic update, keeps them. A backup does not hold them.
 - A new key of the server, from `imp-aly key rotate` and `SIGHUP`, removes all agent keys. A person
