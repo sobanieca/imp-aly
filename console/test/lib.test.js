@@ -58,6 +58,8 @@ test('days count in UTC and presets end today', () => {
   expect(presetRange('3m', TODAY)).toEqual({ start: '2026-07-04', end: '2026-10-03' })
   expect(presetRange('1y', TODAY)).toEqual({ start: '2025-10-04', end: '2026-10-03' })
   expect(presetRange('7d', TODAY)).toEqual({ start: '2026-09-27', end: '2026-10-03' })
+  expect(presetRange('3d', TODAY)).toEqual({ start: '2026-10-01', end: '2026-10-03' })
+  expect(presetRange('1d', TODAY)).toEqual({ start: '2026-10-03', end: '2026-10-03' })
 })
 
 test('a preset follows the day of today, and the day moves at midnight UTC', () => {
@@ -101,7 +103,10 @@ test('the previous period of a preset has the same length and ends the day befor
   expect(presetPrevious('30d', TODAY)).toEqual({ from: '2026-08-05', to: '2026-09-03' })
   expect(presetPrevious('3m', TODAY)).toEqual({ from: '2026-04-04', to: '2026-07-03' })
   expect(presetPrevious('1y', TODAY)).toEqual({ from: '2024-10-04', to: '2025-10-03' })
+  expect(presetPrevious('1d', TODAY)).toEqual({ from: '2026-10-02', to: '2026-10-02' })
+  expect(presetPrevious('3d', TODAY)).toEqual({ from: '2026-09-28', to: '2026-09-30' })
   expect(previousLabel('30d')).toEqual('Previous 30 days')
+  expect(previousLabel('1d')).toEqual('Previous day')
   expect(previousLabel('3m')).toEqual('Previous 3 months')
   expect(previousLabel('1y')).toEqual('Previous year')
   expect(previousLabel(undefined)).toEqual(null)

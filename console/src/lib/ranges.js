@@ -9,12 +9,13 @@ const DETAIL_DAY_BARS_UP_TO = 31
 export const todayUtc = (now = Date.now()) => dayOf(now)
 
 export const PRESETS = [
+  { value: '1d', label: 'Last 1 day', days: 1, before: 'Previous day' },
+  { value: '3d', label: 'Last 3 days', days: 3, before: 'Previous 3 days' },
   { value: '7d', label: 'Last 7 days', days: 7, before: 'Previous 7 days' },
   { value: '30d', label: 'Last 30 days', days: 30, before: 'Previous 30 days' },
   { value: '3m', label: 'Last 3 months', months: 3, before: 'Previous 3 months' },
   { value: '6m', label: 'Last 6 months', months: 6, before: 'Previous 6 months' },
   { value: '1y', label: 'Last year', months: 12, before: 'Previous year' },
-  { value: '5y', label: 'Last 5 years', months: 60, before: 'Previous 5 years' },
 ]
 
 export const DEFAULT_PRESET = '30d'

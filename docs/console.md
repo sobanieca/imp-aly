@@ -156,8 +156,8 @@ The reports have a bar above the numbers:
 
 The period control has two tabs:
 
-- **Relative**: the last 7 days, 30 days, 3 months, 6 months, 1 year or 5 years. The last day is
-  today. Each choice shows its days. At midnight UTC, the period moves to the new day, and the
+- **Relative**: the last 1 day, 3 days, 7 days, 30 days, 3 months, 6 months or 1 year. The last
+  day is today. Each choice shows its days. At midnight UTC, the period moves to the new day, and the
   report runs again.
 - **Custom**: any range of days. Choose the first and the last day, then press "Apply". A day is a
   UTC day, as in the queries.
@@ -183,12 +183,13 @@ column with the name of the previous period:
 
 | Period        | Previous period   | Its days                       |
 | ------------- | ----------------- | ------------------------------ |
+| Last 1 day    | Previous day      | the day before today           |
+| Last 3 days   | Previous 3 days   | the 3 days before the period   |
 | Last 7 days   | Previous 7 days   | the 7 days before the period   |
 | Last 30 days  | Previous 30 days  | the 30 days before the period  |
 | Last 3 months | Previous 3 months | the 3 months before the period |
 | Last 6 months | Previous 6 months | the 6 months before the period |
 | Last year     | Previous year     | the year before the period     |
-| Last 5 years  | Previous 5 years  | the 5 years before the period  |
 
 "new" means that the previous period has no record. A custom range shows no change and no previous
 period.
