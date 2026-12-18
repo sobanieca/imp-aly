@@ -83,3 +83,13 @@ test('the key is necessary for a new server and can stay empty for a change', ()
   expect(fresh.shadowRoot.querySelector('input').getAttribute('aria-required')).toEqual('true')
   expect(change.shadowRoot.querySelector('input').hasAttribute('aria-required')).toEqual(false)
 })
+
+test('a change shows stars for the saved key, and the value stays empty', () => {
+  const fresh = keyField({ editing: false })
+  const change = keyField({ editing: true })
+  mount(document.body, () => form({ initialValues: {} }, fresh, change))
+  const input = change.shadowRoot.querySelector('input')
+  expect(input.placeholder).toEqual('********')
+  expect(input.value).toEqual('')
+  expect(fresh.shadowRoot.querySelector('input').placeholder).toEqual('')
+})

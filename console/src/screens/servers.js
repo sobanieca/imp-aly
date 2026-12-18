@@ -271,7 +271,9 @@ export const serversScreen = component('aly-servers', {
           button({ variant: 'primary', events: { click: add } }, icon(luPlus), 'Add a server'),
         ),
         reportCard({ title: 'Servers' }, saved.view(serverTable)),
-        saved.view(statuses),
+        computed([saved, revision], (store, run) => ({ store, run })).view(({ store }) =>
+          statuses(store),
+        ),
         notice(
           { kind: 'info', title: 'The keys stay in this browser' },
           'The browser keeps each key in a form that no script can read back. The page signs a one-time token for each call, so the key never goes over the network. Anybody who can open this page on this device can use the servers. Lock the device.',

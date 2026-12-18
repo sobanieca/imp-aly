@@ -67,8 +67,9 @@ The console starts with no server. Open **Servers** and click **Add a server**:
 | Key                   | the key of the server, from `~/.secret/imp-aly-key` on the server           |
 
 The console asks the server for its state at once, and tells you when the server does not answer. To
-change the URL or the key, use "Change the URL or the key" in the menu of the server. An empty key
-keeps the saved key.
+change the URL or the key, use "Change the URL or the key" in the menu of the server. The key field
+shows `********` for the saved key. Type to replace it. An empty key keeps the saved key. After a
+save, the console asks each server for its state again.
 
 The console does not read a server or a key from its address. Type the values in the form.
 
