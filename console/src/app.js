@@ -113,16 +113,19 @@ export const root = component('aly-root', {
           [app.manage.servers]: { icon: luServer, tag: 'aly.serversTag' },
           [app.manage.agentKeys]: { icon: luBot },
         },
-        tenant: tenants.view((list) =>
-          list.length
-            ? tenantSelect({
-                tenants: list,
-                selected: chosenApp,
-                label: computed([chosenApp], (name) => `App: ${name ?? '-'}`),
-                size: 'sm',
-              })
-            : null,
-        ),
+        tenantSelector: {
+          content: tenants.view((list) =>
+            list.length
+              ? tenantSelect({
+                  tenants: list,
+                  selected: chosenApp,
+                  label: computed([chosenApp], (name) => `App: ${name ?? '-'}`),
+                  size: 'sm',
+                })
+              : null,
+          ),
+          when: computed([tenants], (list) => list.length > 0),
+        },
         navbarExtras: [installButton(), themeSelect({ variant: 'ghost' }), barsRoom()],
       },
       toast(),
