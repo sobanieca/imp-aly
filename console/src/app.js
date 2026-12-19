@@ -16,7 +16,7 @@ import {
   luServer,
   luSettings2,
   luTarget,
-  luTriangleAlert,
+  luTriangleExclamationPoint,
 } from 'imp/icons'
 import { app } from './app-map.js'
 import { messageOf } from './lib/api.js'
@@ -107,7 +107,7 @@ export const root = component('aly-root', {
           [app.reports.pages]: { icon: luFiles },
           [app.reports.zones]: { icon: luMousePointerClick },
           [app.reports.outcomes]: { icon: luTarget },
-          [app.reports.errors]: { icon: luTriangleAlert },
+          [app.reports.errors]: { icon: luTriangleExclamationPoint },
           [app.manage]: { icon: luSettings2, tag: 'aly.manageTag' },
           [app.manage.registry]: { icon: luPackage },
           [app.manage.servers]: { icon: luServer, tag: 'aly.serversTag' },

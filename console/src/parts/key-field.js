@@ -3,9 +3,8 @@ import { textField } from 'imp/std/inputs'
 export const keyField = ({ editing }) =>
   textField({
     field: 'key',
-    secret: true,
     label: 'Key',
-    type: 'password',
+    type: 'secret',
     autocomplete: 'off',
     required: !editing,
     placeholder: editing ? '********' : undefined,
