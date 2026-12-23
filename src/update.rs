@@ -210,6 +210,7 @@ pub fn asset_name(os: &str, arch: &str) -> Result<String> {
     let os_name = match os {
         "linux" => "linux",
         "macos" => "macos",
+        "android" if arch == "aarch64" => "android",
         _ => {
             return Err(Error::new(format!(
                 "imp-aly has no release for {os} on {arch}"
@@ -635,6 +636,11 @@ mod tests {
             asset_name("macos", "aarch64").unwrap(),
             "imp-aly-macos-arm64"
         );
+        assert_eq!(
+            asset_name("android", "aarch64").unwrap(),
+            "imp-aly-android-arm64"
+        );
+        assert!(asset_name("android", "x86_64").is_err());
         assert!(asset_name("windows", "x86_64").is_err());
     }
 

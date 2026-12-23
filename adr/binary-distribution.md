@@ -11,12 +11,18 @@ at a fixed URL, and the install must check that the download is intact.
 and publishes it with a SHA-256 file to a GitHub Release.**
 
 - The version in `Cargo.toml` is the source of truth. `--version` prints it.
-- The targets are Linux (musl, static) and macOS on x64 and arm64. Each one builds on a runner of
+- The targets are Linux (musl, static) and macOS on x64 and arm64, and Android on arm64. Each Linux
+  and macOS binary builds on a runner of
   its own platform with `cargo build --release --locked`, after `imp build --pwa` built the page of
   the console. The build of a Linux binary fails when `objdump -p` shows a `NEEDED` shared
   library. Each one runs a smoke test: start, register an app, send a record, query it, and
   serve the console.
-- The assets are `imp-aly-{linux|macos}-{x64|arm64}` and a `.sha256` file for each.
+- **Android has a binary of its own, for Termux.** Termux starts programs through Android's
+  `linker64`, which refuses a static musl binary. The build uses Rust's `aarch64-linux-android` target
+  and the Android NDK of the GitHub runner. CI runs the binary with `--version` in QEMU, with the
+  `linker64` and libc of Android 16 from a pinned Google prebuilt. There is no x64 build for Android.
+- The assets are `imp-aly-{linux|macos}-{x64|arm64}`, `imp-aly-android-arm64` and a `.sha256` file for
+  each.
 - `install.sh` detects the platform, downloads the latest asset and its checksum, and copies the
   asset to a temporary file in the install folder, by default `/usr/local/bin`. It checks the
   checksum of that file, sets its mode, and renames it to `imp-aly`. A rename in one folder is

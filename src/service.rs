@@ -5,6 +5,7 @@ use crate::logger;
 use crate::net::format_host;
 use crate::paths::{dirname, join};
 use std::fs;
+use std::path::PathBuf;
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
@@ -139,9 +140,24 @@ pub fn service_blocker() -> Option<&'static str> {
     None
 }
 
+/// Termux starts programs through Android's linker, so there the running
+/// executable is the linker, and termux-exec passes the path of the program.
+fn program_path(exe: PathBuf, program: Option<PathBuf>) -> PathBuf {
+    match program {
+        Some(program) if exe.ends_with("linker64") => program,
+        _ => exe,
+    }
+}
+
 pub fn executable() -> String {
     std::env::current_exe()
         .ok()
+        .map(|exe| {
+            program_path(
+                exe,
+                std::env::var_os("TERMUX_EXEC__PROC_SELF_EXE").map(PathBuf::from),
+            )
+        })
         .and_then(|path| path.canonicalize().ok())
         .map(|path| path.to_string_lossy().into_owned())
         .unwrap_or_else(|| "/usr/local/bin/imp-aly".to_string())
@@ -764,6 +780,18 @@ mod tests {
 
     fn args(list: &[&str]) -> Vec<String> {
         list.iter().map(|item| item.to_string()).collect()
+    }
+
+    #[test]
+    fn finds_the_binary_behind_the_android_linker() {
+        let linker = PathBuf::from("/apex/com.android.runtime/bin/linker64");
+        let program = PathBuf::from("/home/bin/imp-aly");
+        assert_eq!(program_path(linker.clone(), Some(program.clone())), program);
+        assert_eq!(program_path(linker.clone(), None), linker);
+        assert_eq!(
+            program_path(program.clone(), Some("/bin/sh".into())),
+            program
+        );
     }
 
     #[test]

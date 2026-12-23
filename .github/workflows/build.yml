@@ -74,6 +74,9 @@ jobs:
           - runner: ubuntu-24.04-arm
             target: aarch64-unknown-linux-musl
             asset: imp-aly-linux-arm64
+          - runner: ubuntu-latest
+            target: aarch64-linux-android
+            asset: imp-aly-android-arm64
           - runner: macos-15-intel
             target: x86_64-apple-darwin
             asset: imp-aly-macos-x64
@@ -88,8 +91,17 @@ jobs:
           rustup toolchain install stable --profile minimal --target ${{ matrix.target }}
           rustup default stable
       - name: Install musl
-        if: runner.os == 'Linux'
+        if: contains(matrix.target, 'musl')
         run: sudo apt-get update && sudo apt-get install -y musl-tools
+      - name: Set up the Android build
+        if: contains(matrix.target, 'android')
+        run: |
+          ndk="$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          {
+            echo "CC_aarch64_linux_android=$ndk/aarch64-linux-android24-clang"
+            echo "AR_aarch64_linux_android=$ndk/llvm-ar"
+            echo "CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=$ndk/aarch64-linux-android24-clang"
+          } >> "$GITHUB_ENV"
       - name: Install imp
         shell: bash
         run: |
@@ -103,33 +115,33 @@ jobs:
         working-directory: console
         run: imp build --pwa
       - name: Compile
-        env:
-          CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_LINKER: musl-gcc
         run: |
-          # Rust links x86_64 musl binaries as static-pie, but aarch64 ones at a fixed address
-          # (ET_EXEC). Termux runs programs through Android's linker64, which only loads
-          # position-independent executables ("unexpected e_type: 2"), so link the aarch64
-          # binary as static-pie: musl-gcc adds musl's self-relocating rcrt1.o, and Rust's
-          # self-contained folder still provides libunwind.a and libc.a.
-          if [ "${{ matrix.target }}" = aarch64-unknown-linux-musl ]; then
-            self_contained="$(rustc --print sysroot)/lib/rustlib/${{ matrix.target }}/lib/self-contained"
-            export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_RUSTFLAGS="-C link-self-contained=no -L native=${self_contained} -C link-arg=-static-pie"
-          fi
           cargo build --release --locked --package imp-aly --target ${{ matrix.target }}
           cp target/${{ matrix.target }}/release/imp-aly ${{ matrix.asset }}
-      - name: ${{ matrix.asset }} links no shared library and is static-pie
-        if: runner.os == 'Linux'
+      - name: ${{ matrix.asset }} links no shared library
+        if: contains(matrix.target, 'musl')
         run: |
           if objdump -p "${{ matrix.asset }}" | grep NEEDED; then
             echo "${{ matrix.asset }} must be a static binary"
             exit 1
           fi
-          file "${{ matrix.asset }}"
-          if ! file "${{ matrix.asset }}" | grep -q 'static-pie linked'; then
-            echo "${{ matrix.asset }} must be static-pie, so Termux on Android can run it"
-            exit 1
-          fi
+      # Termux on Android starts programs through Android's linker64, which refuses binaries
+      # that other loaders accept. This runs the binary with the linker of Android 16.
+      - name: Run with Android's linker
+        if: contains(matrix.target, 'android')
+        run: |
+          sudo apt-get update && sudo apt-get install -y qemu-user
+          runtime=https://android.googlesource.com/platform/prebuilts/runtime/+/224a13857d4487d49ebd0456f990bd18735f3dae/mainline/runtime/apex/com.android.runtime-arm64.apex
+          curl -fsSL --retry 5 "$runtime?format=TEXT" | base64 -d > "$RUNNER_TEMP/runtime.apex"
+          echo "83bf0dce249728dae48149b80d28b48115c54adad95a352120d58a6ac669d1fc  $RUNNER_TEMP/runtime.apex" | sha256sum -c
+          unzip -q "$RUNNER_TEMP/runtime.apex" apex_payload.img -d "$RUNNER_TEMP"
+          mkdir "$RUNNER_TEMP/android"
+          /sbin/debugfs -R "rdump / $RUNNER_TEMP/android" "$RUNNER_TEMP/apex_payload.img"
+          version="$(qemu-aarch64 -E LD_LIBRARY_PATH="$RUNNER_TEMP/android/lib64/bionic" "$RUNNER_TEMP/android/bin/linker64" "$PWD/${{ matrix.asset }}" --version)"
+          echo "$version"
+          test "$version" = "${{ needs.version.outputs.version }}"
       - name: Smoke test
+        if: ${{ !contains(matrix.target, 'android') }}
         run: |
           test "$(./${{ matrix.asset }} --version)" = "${{ needs.version.outputs.version }}"
           mkdir "$RUNNER_TEMP/build"

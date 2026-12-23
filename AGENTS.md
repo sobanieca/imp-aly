@@ -221,7 +221,7 @@ asks. `cargo verify` must pass before a commit.
 
 Bump `version` in `Cargo.toml` to release, and run `cargo build` so that `Cargo.lock` has it too. On
 a push to `main`, CI checks the code, builds the static binaries for Linux (musl) and macOS on x64
-and arm64 when the tag `v<version>` does not exist, runs a smoke test of each binary, and publishes
+and arm64, and the one for Android on arm64, when the tag `v<version>` does not exist, runs a smoke test of each binary, and publishes
 them with SHA-256 files to a GitHub Release. Then GitHub Pages serves the site of
 `cargo xtask build-site`: the landing page, the docs, the console, `install.sh` and
 `versions.json`, the list of released versions with their data format. With
