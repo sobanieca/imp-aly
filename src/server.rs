@@ -1074,7 +1074,7 @@ pub fn load_tls(cert: &str, key: &str) -> Result<rustls::ServerConfig> {
     let private = PrivateKeyDer::from_pem_file(key)
         .map_err(|error| Error::new(format!("cannot read the private key {key}: {error}")))?;
     let mut config = rustls::ServerConfig::builder_with_provider(Arc::new(
-        rustls::crypto::ring::default_provider(),
+        rustls::crypto::aws_lc_rs::default_provider(),
     ))
     .with_safe_default_protocol_versions()
     .map_err(|error| Error::new(format!("TLS: {error}")))?

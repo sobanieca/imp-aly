@@ -28,7 +28,7 @@ once, for 60 seconds.**
   of an empty body.
 - A restore upload can be 4 GiB, so both sides hash it as a stream. `crypto.subtle.digest` takes
   only a whole buffer, so the page has a small streaming SHA-256 in `console/src/shared/sha256.js`.
-  The server and the CLI use the SHA-256 of `ring`.
+  The server and the CLI use the SHA-256 of `aws-lc-rs`.
 - The server compares the signature in constant time, rejects a time more than 60 seconds away from
   its clock, and keeps each used nonce until the token cannot be valid again.
 - An agent key also signs tokens of this form, until it expires. It cannot call `/keys`. See

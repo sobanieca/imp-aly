@@ -1,8 +1,8 @@
 use crate::days::now_ms;
 use crate::url::request_target;
-use ring::digest;
-use ring::hmac;
-use ring::rand::{SecureRandom, SystemRandom};
+use aws_lc_rs::digest;
+use aws_lc_rs::hmac;
+use aws_lc_rs::rand::{SecureRandom, SystemRandom};
 use std::collections::HashMap;
 
 pub const TOKEN_TTL_MS: i64 = 60_000;

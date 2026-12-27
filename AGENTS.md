@@ -23,7 +23,7 @@ unit file as they are.** Bump the minor version for any change to them. Increase
 
 ## Few dependencies in the server
 
-**The server uses only the crates in `Cargo.toml`:** `tokio`, `rustls`, `tokio-rustls`, `ring`,
+**The server uses only the crates in `Cargo.toml`:** `tokio`, `rustls`, `tokio-rustls`, `aws-lc-rs`,
 `ureq`, `flate2` and `libc`. Do not add a crate without a strong reason, and record the reason in
 `adr/rust-server-with-few-dependencies.md`. A helper that a crate would give is a small module in
 `src/` with a test. JSON, the argument parser, the URL parser, the tables and the tar format are
