@@ -233,7 +233,12 @@ jobs:
           IMP_ALY_SITE_SERVER: https://aly.admware.com
         run: cargo xtask build-site
       - uses: actions/configure-pages@v6
+      # One artifact name per attempt: a re-run uploads a new artifact next to the old one, and
+      # deploy-pages refuses a run that holds two artifacts of the same name.
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site/dist
+          name: github-pages-${{ github.run_attempt }}
       - uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
